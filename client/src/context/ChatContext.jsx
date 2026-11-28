@@ -65,7 +65,11 @@ export function ChatProvider({ children }) {
     try {
       const conversationId = await ensureConversation();
       const { data } = await api.post(`/chat/${conversationId}/messages`, { content });
-      setMessages((current) => [...current.filter((message) => message._id !== userMessage._id), data.message]);
+      setMessages((current) => [
+        ...current.filter((message) => message._id !== userMessage._id),
+        data.userMessage,
+        data.message,
+      ]);
       await refreshConversations();
     } catch (requestError) {
       setError(requestError.response?.data?.error || 'Your message could not be sent. Please try again.');

@@ -24,9 +24,30 @@ The API listens on port 5000 by default. `GEMINI_MODEL` defaults to `gemini-3.5-
 - `npm run build` — create the production client bundle in `client/dist`.
 - `npm start` — start the API in production mode.
 
-## Deployment
+## Deploy backend to Render and frontend to Vercel
 
-Deploy the API and frontend as separate services or use a platform that supports both Node services. Provision MongoDB Atlas and set the API service environment variables from `server/.env.example`; use the deployed frontend URL as `CLIENT_ORIGIN` (comma-separated origins are supported). Set `NODE_ENV=production` and a supported `GEMINI_MODEL`. Never commit `.env` files or expose `GEMINI_API_KEY` as a `VITE_` variable. Build the client with `npm run build` and deploy `client/dist` as a static site; set its `VITE_API_URL` to the public API base URL ending in `/api` at build time. Configure the API host to run `npm start` and allow outbound access to MongoDB Atlas and the Gemini API.
+The repository includes a Render Blueprint at `render.yaml` and Vercel SPA routing at `client/vercel.json`.
+
+### 1. Deploy the API on Render
+
+1. Push the repository to GitHub, then in Render choose **New → Blueprint** and select this repository. Render reads `render.yaml` from the repository root.
+2. Set the prompted values for `MONGODB_URI`, `GEMINI_API_KEY`, and `CLIENT_ORIGIN`. Use a valid MongoDB Atlas connection string and Gemini API key. For the initial `CLIENT_ORIGIN` value, use `http://localhost:5173`; replace it after Vercel creates the production domain.
+	The origin may include a trailing slash; the API normalizes it.
+3. Keep `GEMINI_MODEL` as `gemini-3.5-flash-lite`, or select another currently supported model. Render uses the root npm workspace install and `npm start` to launch the API.
+4. After the deploy succeeds, copy the Render service origin, such as `https://your-api-name.onrender.com`. Confirm `https://your-api-name.onrender.com/api/health` returns `{"status":"ok"}`.
+
+### 2. Deploy the client on Vercel
+
+1. Import the same GitHub repository in Vercel.
+2. Set **Root Directory** to `client`. Use the Vite defaults: build command `npm run build` and output directory `dist`.
+3. Add the environment variable `VITE_API_URL` with the Render API origin plus `/api`, for example `https://your-api-name.onrender.com/api`. Do not add the Gemini key to Vercel.
+4. Deploy and copy the production Vercel origin, for example `https://your-app.vercel.app`.
+
+### 3. Connect the services
+
+In Render, set `CLIENT_ORIGIN` to the exact Vercel production origin (no trailing slash), then redeploy the API. Multiple allowed origins can be comma-separated. If you use a custom Vercel domain, allow that origin too. In MongoDB Atlas, verify the database user credentials and Network Access rules permit the Render service to connect. The free Render web service may spin down after inactivity, so its first request can take longer.
+
+Keep `MONGODB_URI` and `GEMINI_API_KEY` only in Render's environment settings. Never commit `.env` files or expose secrets through `VITE_` variables. Redeploy Vercel after changing `VITE_API_URL`; redeploy Render after changing server environment variables.
 
 ## Notes
 

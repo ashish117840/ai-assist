@@ -38,6 +38,7 @@ router.post('/:id/messages', async (req, res) => {
     conversation.messages.push({ role: 'assistant', content: answer });
     await conversation.save();
     res.status(201).json({
+      userMessage: conversation.messages.at(-2),
       message: conversation.messages.at(-1),
       title: conversation.title,
       updatedAt: conversation.updatedAt,
